@@ -1,0 +1,13 @@
+{
+  "name": "painel-de-uso",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Painel local de uso e limites do Claude Code",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node skills/painel/app/painel.mjs abrir",
+    "test": "node --test"
+  }
+}

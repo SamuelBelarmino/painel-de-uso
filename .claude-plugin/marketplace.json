@@ -1,0 +1,12 @@
+{
+  "name": "painel-de-uso",
+  "description": "Painel local de uso do Claude Code.",
+  "owner": { "name": "SamuelBelarmino" },
+  "plugins": [
+    {
+      "name": "painel-de-uso",
+      "source": "./",
+      "description": "Painel local com limites do plano, tokens, custo equivalente e projetos do Claude Code."
+    }
+  ]
+}

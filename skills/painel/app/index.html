@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de uso</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23338ced' d='M2 9h3v5H2zM6.5 5h3v9h-3zM11 2h3v12h-3z'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --pagina:#f9f9f9; --cartao:#fff; --texto:#191919; --texto2:#666; --grade:#e7e7e7; --base:#c2c2c2; --borda:rgba(11,11,11,.1);
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --outros:#9a9a9a;
+  --trilha:#cce3fd; --aviso:#fbb315; --trilha-aviso:#fdebc5; --critico:#dc3c3d; --trilha-critico:#f8d5d5;
+  --q0:#f0f0f0; --q1:#cce3fd; --q2:#84b9f3; --q3:#338ced; --q4:#1b64be; --q5:#0e3d7e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --pagina:#0b0b0b; --cartao:#191919; --texto:#efefef; --texto2:#9c9c9c; --grade:#303030; --base:#474747; --borda:rgba(255,255,255,.1);
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --outros:#7d7d7d;
+    --trilha:#16324f; --trilha-aviso:#4a3a14; --trilha-critico:#4b1f20;
+    --q0:#242424; --q1:#0e3d7e; --q2:#1b64be; --q3:#338ced; --q4:#84b9f3; --q5:#cce3fd;
+  }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--pagina); color:var(--texto); font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:1120px; margin:0 auto; padding:28px 20px 56px; display:grid; gap:16px; }
+header { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+h1 { font-size:22px; margin:0; } h2 { font-size:15px; margin:0; font-weight:600; }
+p { margin:0; } .fraco { color:var(--texto2); font-size:13px; }
+.cartao { background:var(--cartao); border:1px solid var(--borda); border-radius:10px; padding:18px; min-width:0; }
+.duas { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); gap:16px; }
+.topo { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.heroi { font-size:48px; line-height:1.1; font-weight:600; margin:8px 0 10px; } .heroi small { font-size:16px; font-weight:400; color:var(--texto2); }
+.medidor { height:10px; border-radius:5px; background:var(--trilha); overflow:hidden; margin-bottom:12px; }
+.medidor i { display:block; height:100%; border-radius:5px; background:var(--s1); }
+.medidor.aviso { background:var(--trilha-aviso); } .medidor.aviso i { background:var(--aviso); }
+.medidor.critico { background:var(--trilha-critico); } .medidor.critico i { background:var(--critico); }
+.filtros { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+.grupo { display:inline-flex; border:1px solid var(--borda); border-radius:8px; background:var(--cartao); padding:2px; }
+.grupo button { font:inherit; font-size:13px; border:0; background:none; color:var(--texto2); padding:6px 11px; border-radius:6px; cursor:pointer; }
+.grupo button[aria-pressed=true] { background:var(--q0); color:var(--texto); font-weight:600; }
+select { font:inherit; font-size:13px; padding:7px 10px; border-radius:8px; border:1px solid var(--borda); background:var(--cartao); color:var(--texto); max-width:260px; }
+:focus-visible { outline:2px solid var(--s1); outline-offset:2px; }
+.numeros { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; }
+.numeros strong { display:block; font-size:28px; font-weight:600; margin:2px 0; }
+.legenda { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--texto2); margin-top:12px; }
+.legenda i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
+svg { display:block; width:100%; overflow:visible; } svg text { font-size:12px; fill:var(--texto2); font-variant-numeric:tabular-nums; }
+.alvo { fill:transparent; } .alvo:hover, .alvo:focus { fill:var(--texto); fill-opacity:.05; outline:none; }
+.linha { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; font-size:14px; margin-bottom:12px; }
+.linha span:first-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.linha span:nth-child(2) { font-variant-numeric:tabular-nums; }
+.linha div { grid-column:1/-1; } .linha i { display:block; height:8px; min-width:2px; border-radius:0 4px 4px 0; background:var(--s1); }
+.calor { display:grid; grid-template-columns:34px repeat(24,minmax(0,1fr)); gap:2px; font-size:12px; color:var(--texto2); align-items:center; }
+.calor b { height:22px; border-radius:3px; } .calor span { white-space:nowrap; }
+.rola { overflow-x:auto; } table { width:100%; border-collapse:collapse; font-size:13px; }
+th { text-align:left; font-weight:500; color:var(--texto2); } th,td { padding:8px 10px 8px 0; border-bottom:1px solid var(--grade); white-space:nowrap; }
+td.n,th.n { text-align:right; font-variant-numeric:tabular-nums; } td.t { max-width:300px; overflow:hidden; text-overflow:ellipsis; }
+details { margin-top:14px; } summary { cursor:pointer; font-size:13px; color:var(--texto2); }
+code { font-family:ui-monospace,Consolas,monospace; font-size:13px; background:var(--q0); padding:2px 6px; border-radius:4px; overflow-wrap:anywhere; }
+#dica { position:fixed; pointer-events:none; z-index:9; background:var(--cartao); border:1px solid var(--borda); border-radius:8px; padding:9px 12px; font-size:13px; box-shadow:0 4px 16px rgba(0,0,0,.16); max-width:300px; }
+#dica div { display:flex; justify-content:space-between; gap:18px; } #dica i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Painel de uso</h1><p class="fraco" id="estado" role="status">Lendo seus dados…</p></header>
+
+  <section aria-label="Limites do plano" class="duas" id="limites"></section>
+
+  <div class="filtros" id="filtros" hidden>
+    <div class="grupo" id="periodo" role="group" aria-label="Período"></div>
+    <select id="projeto" aria-label="Projeto"></select>
+    <div class="grupo" id="medida" role="group" aria-label="Medida dos gráficos"></div>
+  </div>
+
+  <div id="uso" hidden style="display:grid;gap:16px;min-width:0">
+    <section class="cartao numeros" id="numeros" aria-label="Totais do período"></section>
+    <section class="cartao"><div class="topo"><h2 id="tituloDias"></h2></div><div id="dias"></div><div class="legenda" id="legenda"></div>
+      <details><summary>Ver como tabela</summary><div class="rola" id="tabelaDias"></div></details></section>
+    <div class="duas">
+      <section class="cartao"><div class="topo"><h2>Projetos</h2><span class="fraco unidade"></span></div><div id="projetos"></div></section>
+      <section class="cartao"><div class="topo"><h2>Tipos de token</h2></div><div class="rola" id="tipos"></div>
+        <p class="fraco" style="margin-top:12px">Leitura de cache é o histórico da conversa reenviado a cada resposta. Costuma ser a maior parte do volume e custa bem menos por token.</p></section>
+    </div>
+    <section class="cartao"><div class="topo"><h2>Horários de uso</h2><span class="fraco unidade"></span></div><div class="rola"><div class="calor" id="calor" style="min-width:560px"></div></div></section>
+    <section class="cartao"><div class="topo"><h2>Sessões mais recentes</h2></div><div class="rola" id="sessoes"></div></section>
+  </div>
+  <p class="fraco" id="rodape"></p>
+</main>
+<div id="dica" hidden></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const DIA = 86400000;
+const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const escolha = { periodo: '30', projeto: '', medida: 'custo' };
+let D = null;
+
+// Cria elementos sempre com texto puro: títulos de sessão e pastas nunca viram HTML.
+function el(tag, attrs = {}, ...filhos) {
+  const e = /^(svg|g|rect|path|line|text)$/.test(tag) ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v);
+  e.append(...filhos.filter((f) => f != null));
+  return e;
+}
+const compacto = (v) => v.toLocaleString('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
+const inteiro = (v) => Math.round(v).toLocaleString('pt-BR');
+const dolar = (v) => 'US$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const tokens = (g) => g.entrada + g.saida + g.leitura + g.escrita;
+const MEDIDAS = {
+  custo: { nome: 'Custo equivalente', valor: (g) => g.custo, fmt: dolar },
+  tokens: { nome: 'Tokens', valor: tokens, fmt: compacto },
+  saida: { nome: 'Saída', valor: (g) => g.saida, fmt: compacto },
+};
+const PERIODOS = { 1: 'Hoje', 7: '7 dias', 30: '30 dias', 90: '90 dias', tudo: 'Tudo' };
+const soma = (l, f) => l.reduce((t, x) => t + f(x), 0);
+const inicioDia = (t) => new Date(t).setHours(0, 0, 0, 0);
+const somaDias = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+const nomePasta = (p) => (/^[A-Za-z]:\\?$/.test(p) ? p : p.split(/[\\/]/).filter(Boolean).pop()) || 'Sem pasta';
+const nomeModelo = (m) => {
+  const p = m.replace(/^.*claude-/, '').replace(/-\d{8}.*$/, '').split('-');
+  return /^[a-z]+$/.test(p[0]) ? p[0][0].toUpperCase() + p[0].slice(1) + ' ' + p.slice(1).join('.') : m;
+};
+function duracao(ms) {
+  const min = Math.max(1, Math.round(ms / 60000));
+  if (min < 60) return `${min} min`;
+  if (min < 1440) return `${Math.floor(min / 60)} h ${min % 60} min`;
+  return `${Math.floor(min / 1440)} d ${Math.floor((min % 1440) / 60)} h`;
+}
+const quando = (ms) => new Date(ms).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+function dica(alvo, titulo, linhas) {
+  const mostrar = (x, y) => {
+    const d = $('dica');
+    d.replaceChildren(el('strong', {}, titulo), ...linhas.map(([n, v, cor]) =>
+      el('div', {}, el('span', {}, cor && el('i', { style: `background:${cor}` }), n), el('span', {}, v))));
+    d.hidden = false;
+    d.style.left = Math.max(8, Math.min(x + 14, innerWidth - d.offsetWidth - 8)) + 'px';
+    d.style.top = Math.max(8, Math.min(y + 14, innerHeight - d.offsetHeight - 8)) + 'px';
+  };
+  alvo.addEventListener('pointermove', (e) => mostrar(e.clientX, e.clientY));
+  alvo.addEventListener('focus', () => { const r = alvo.getBoundingClientRect(); mostrar(r.right, r.top); });
+  for (const ev of ['pointerleave', 'blur']) alvo.addEventListener(ev, () => { $('dica').hidden = true; });
+}
+
+function tabela(colunas, linhas) {
+  const cls = (c) => ({ class: c.n ? 'n' : c.t ? 't' : '' });
+  return el('table', {}, el('thead', {}, el('tr', {}, ...colunas.map((c) => el('th', cls(c), c.nome)))),
+    el('tbody', {}, ...linhas.map((l) => el('tr', {}, ...l.map((v, i) => el('td', { ...cls(colunas[i]), ...(colunas[i].t ? { title: v } : {}) }, v))))));
+}
+
+function desenharLimites() {
+  const cartoes = [];
+  for (const [k, nome] of [['five_hour', 'Limite de 5 horas'], ['seven_day', 'Limite semanal'], ['spend_limit', 'Limite de gasto']]) {
+    const j = D.janelas[k];
+    if (!j) continue;
+    const reset = j.resets_at * 1000;
+    const c = el('section', { class: 'cartao' }, el('h2', {}, nome));
+    cartoes.push(c);
+    if (reset <= Date.now()) {
+      c.append(el('p', { class: 'heroi' }, 'Reiniciado'), el('p', { class: 'fraco' }, `A janela anterior terminou em ${quando(reset)}. O novo percentual chega na próxima resposta do Claude Code no terminal.`));
+      continue;
+    }
+    const p = j.used_percentage;
+    const nivel = p >= 90 ? 'critico' : p >= 70 ? 'aviso' : '';
+    const situacao = { critico: '⚠ Quase no fim', aviso: '▲ Atenção', '': '✓ Tranquilo' }[nivel];
+    c.append(
+      el('p', { class: 'heroi' }, `${Math.round(p)}% `, el('small', {}, 'usado')),
+      el('div', { class: `medidor ${nivel}`, role: 'meter', 'aria-label': nome, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(p) }, el('i', { style: `width:${Math.min(100, p)}%` })),
+      el('p', {}, `${situacao} · reinicia em ${duracao(reset - Date.now())} (${quando(reset)})`));
+    const dur = D.duracoes[k];
+    const passado = dur && dur - (j.resets_at - j.lido_em);
+    if (dur && p > 0 && p < 100 && passado > dur * 0.05) {
+      const fim = (p / passado) * dur;
+      const cheio = (j.lido_em + ((100 - p) * passado) / p) * 1000;
+      c.append(el('p', { class: 'fraco' }, fim >= 100 ? `No ritmo médio desta janela, chega a 100% por volta de ${quando(cheio)}.` : `No ritmo médio desta janela, termina em cerca de ${Math.round(fim)}%.`));
+    }
+    c.append(el('p', { class: 'fraco' }, `Percentual oficial, lido há ${duracao(Date.now() - j.lido_em * 1000)}.`));
+  }
+  if (!cartoes.length) {
+    cartoes.push(el('section', { class: 'cartao' }, el('h2', {}, 'Limites do plano'),
+      ...(D.conectado
+        ? [el('p', { style: 'margin-top:8px' }, 'Conectado. O percentual aparece depois da próxima resposta do Claude Code no terminal (planos Pro, Max e Ultra).')]
+        : [el('p', { style: 'margin:8px 0' }, 'Falta conectar o painel ao Claude Code para receber os percentuais oficiais. Na pasta do projeto, rode:'), el('code', {}, 'node skills/painel/app/painel.mjs conectar')])));
+    const r = D.recente;
+    cartoes.push(el('section', { class: 'cartao' }, el('h2', {}, 'Uso recente neste computador'),
+      el('p', { style: 'margin-top:8px' }, `Últimas 5 horas: ${compacto(r.h5.tokens)} tokens em ${inteiro(r.h5.respostas)} respostas`),
+      el('p', {}, `Últimos 7 dias: ${compacto(r.d7.tokens)} tokens em ${inteiro(r.d7.respostas)} respostas`)));
+  }
+  $('limites').replaceChildren(...cartoes);
+}
+
+function cores() {
+  // Cor fixa por modelo, calculada sobre o histórico inteiro, para não mudar com os filtros.
+  const total = D.modelos.map((_, i) => soma(D.grupos.filter((g) => g.m === i), tokens));
+  const ordem = D.modelos.map((_, i) => i).sort((a, b) => total[b] - total[a]);
+  const visiveis = new Set(ordem.slice(0, D.modelos.length > 7 ? 6 : 7));
+  let n = 0;
+  return D.modelos.map((m, i) => (visiveis.has(i) ? { nome: nomeModelo(m), cor: `var(--s${++n})` } : { nome: 'Outros', cor: 'var(--outros)' }));
+}
+
+function desenharDias(grupos, de, M) {
+  const C = cores();
+  const series = [...new Map(C.map((c) => [c.nome, c])).values()].filter((s) => grupos.some((g) => C[g.m].nome === s.nome));
+  const hoje = inicioDia(Date.now());
+  const porHora = escolha.periodo === '1';
+  let caixas = [];
+  if (porHora) for (let h = 0; h < 24; h++) caixas.push({ t: new Date(hoje).setHours(h), rotulo: `${h}h` });
+  else for (let t = inicioDia(de); t <= hoje; t = somaDias(t, 1)) caixas.push({ t, rotulo: new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) });
+  const semanal = caixas.length > 100;
+  if (semanal) caixas = caixas.filter((_, i) => i % 7 === 0);
+  const acha = (t) => { let i = caixas.length - 1; while (i > 0 && caixas[i].t > t) i--; return caixas[i]; };
+  for (const c of caixas) c.v = {};
+  for (const g of grupos) { const c = acha(g.hora), n = C[g.m].nome; c.v[n] = (c.v[n] || 0) + M.valor(g); }
+  for (const c of caixas) c.total = soma(Object.values(c.v), (x) => x);
+  $('tituloDias').textContent = `${M.nome} por ${porHora ? 'hora' : semanal ? 'semana' : 'dia'}, por modelo`;
+
+  const L = Math.max(280, $('dias').clientWidth || 1000), A = 250, esq = 70, base = A - 26, topo = 10;
+  const max = Math.max(...caixas.map((c) => c.total), 1e-9);
+  const pot = 10 ** Math.floor(Math.log10(max / 3));
+  const passo = [1, 2, 5, 10].map((x) => x * pot).find((x) => max / x <= 4);
+  const teto = Math.ceil(max / passo) * passo;
+  const y = (v) => base - (v / teto) * (base - topo);
+  const svg = el('svg', { viewBox: `0 0 ${L} ${A}`, height: A, role: 'group', 'aria-label': $('tituloDias').textContent });
+  for (let i = 0; i <= Math.round(teto / passo); i++) svg.append(
+    el('line', { x1: esq, x2: L, y1: y(i * passo), y2: y(i * passo), stroke: i ? 'var(--grade)' : 'var(--base)' }),
+    el('text', { x: esq - 8, y: y(i * passo) + 4, 'text-anchor': 'end' }, M.fmt(i * passo)));
+  const faixa = (L - esq) / caixas.length, larg = Math.min(24, Math.max(1, faixa - 2));
+  const pular = Math.ceil(46 / faixa);
+  caixas.forEach((c, i) => {
+    const x = esq + i * faixa + (faixa - larg) / 2;
+    let acum = 0;
+    const partes = series.filter((s) => c.v[s.nome] > 0);
+    partes.forEach((s, k) => {
+      const y1 = y(acum); acum += c.v[s.nome]; const y0 = y(acum);
+      const ultimo = k === partes.length - 1, h = Math.max(1, y1 - y0 - (ultimo ? 0 : 2)), r = ultimo ? Math.min(4, larg / 2, h) : 0;
+      const t = y1 - h;
+      svg.append(el('path', { fill: s.cor, d: `M${x},${y1}V${t + r}Q${x},${t} ${x + r},${t}H${x + larg - r}Q${x + larg},${t} ${x + larg},${t + r}V${y1}Z` }));
+    });
+    if (i % pular === 0) svg.append(el('text', { x: x + larg / 2, y: A - 6, 'text-anchor': 'middle' }, c.rotulo));
+    if (c.total > 0) {
+      const a = el('rect', { class: 'alvo', x: esq + i * faixa, y: topo, width: faixa, height: base - topo, tabindex: 0, role: 'img', 'aria-label': `${c.rotulo}: ${M.fmt(c.total)}` });
+      dica(a, (semanal ? 'Semana de ' : '') + c.rotulo, [...partes.map((s) => [s.nome, M.fmt(c.v[s.nome]), s.cor]), ...(partes.length > 1 ? [['Total', M.fmt(c.total)]] : [])]);
+      svg.append(a);
+    }
+  });
+  $('dias').replaceChildren(svg);
+  $('legenda').replaceChildren(...series.map((s) => el('span', {}, el('i', { style: `background:${s.cor}` }), s.nome)));
+  $('tabelaDias').replaceChildren(tabela([{ nome: 'Período' }, ...series.map((s) => ({ nome: s.nome, n: 1 })), { nome: 'Total', n: 1 }],
+    caixas.filter((c) => c.total > 0).reverse().map((c) => [c.rotulo, ...series.map((s) => M.fmt(c.v[s.nome] || 0)), M.fmt(c.total)])));
+}
+
+function desenharProjetos(grupos, M) {
+  const mapa = new Map();
+  for (const g of grupos) { const p = D.sessoes[g.s].pasta; mapa.set(p, (mapa.get(p) || 0) + M.valor(g)); }
+  const lista = [...mapa].sort((a, b) => b[1] - a[1]);
+  const max = lista[0]?.[1] || 1;
+  const barras = lista.slice(0, 8).map(([p, v]) => el('div', { class: 'linha', title: p }, el('span', {}, nomePasta(p)), el('span', {}, M.fmt(v)), el('div', {}, el('i', { style: `width:${(v / max) * 100}%` }))));
+  if (lista.length > 8) barras.push(el('p', { class: 'fraco' }, `Mais ${lista.length - 8} projetos somam ${M.fmt(soma(lista.slice(8), (x) => x[1]))}.`));
+  $('projetos').replaceChildren(...barras);
+}
+
+function desenharCalor(grupos, M) {
+  const v = Array.from({ length: 7 }, () => Array(24).fill(0));
+  for (const g of grupos) { const d = new Date(g.hora); v[d.getDay()][d.getHours()] += M.valor(g); }
+  const max = Math.max(...v.flat()) || 1;
+  const itens = [el('span')];
+  for (let h = 0; h < 24; h++) itens.push(el('span', {}, h % 3 ? '' : `${h}h`));
+  for (const d of [1, 2, 3, 4, 5, 6, 0]) {
+    itens.push(el('span', {}, SEMANA[d]));
+    v[d].forEach((x, h) => {
+      const b = el('b', { role: 'img', 'aria-label': `${SEMANA[d]} ${h}h: ${M.fmt(x)}`, style: `background:var(--q${x ? Math.max(1, Math.ceil((x / max) * 5)) : 0})` });
+      dica(b, `${SEMANA[d]}, ${h}h às ${h + 1}h`, [[M.nome, M.fmt(x)]]);
+      itens.push(b);
+    });
+  }
+  $('calor').replaceChildren(...itens);
+}
+
+function desenhar() {
+  const M = MEDIDAS[escolha.medida];
+  const primeiro = D.grupos.length ? D.grupos[0].hora : Date.now();
+  const de = escolha.periodo === 'tudo' ? primeiro : somaDias(inicioDia(Date.now()), 1 - Number(escolha.periodo));
+  const grupos = D.grupos.filter((g) => g.hora >= de && (!escolha.projeto || D.sessoes[g.s].pasta === escolha.projeto));
+  const t = { entrada: 0, saida: 0, leitura: 0, escrita: 0, custo: 0, respostas: 0 };
+  for (const g of grupos) for (const k in t) t[k] += g[k];
+  const total = tokens(t);
+  const bloco = (nome, valor, nota) => el('div', {}, el('span', { class: 'fraco' }, nome), el('strong', {}, valor), el('span', { class: 'fraco' }, nota));
+  $('numeros').replaceChildren(
+    bloco('Custo equivalente na API', dolar(t.custo), 'estimativa, não é cobrança'),
+    bloco('Tokens', compacto(total), `${compacto(t.saida)} de saída`),
+    bloco('Respostas', inteiro(t.respostas), `em ${inteiro(new Set(grupos.map((g) => g.s)).size)} sessões`),
+    bloco('Vindos do cache', total ? Math.round((t.leitura / Math.max(1, total - t.saida)) * 100) + '%' : '–', 'dos tokens de entrada'));
+  for (const u of document.querySelectorAll('.unidade')) u.textContent = M.nome;
+  desenharDias(grupos, de, M);
+  desenharProjetos(grupos, M);
+  $('tipos').replaceChildren(tabela([{ nome: 'Tipo' }, { nome: 'Tokens', n: 1 }, { nome: 'Parte', n: 1 }],
+    [['Entrada nova', t.entrada], ['Escrita de cache', t.escrita], ['Leitura de cache', t.leitura], ['Saída', t.saida]]
+      .map(([n, v]) => [n, inteiro(v), total ? ((v / total) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '–'])));
+  desenharCalor(grupos, M);
+  const porSessao = new Map();
+  for (const g of grupos) {
+    const s = porSessao.get(g.s) || { tokens: 0, custo: 0, modelos: new Set() };
+    s.tokens += tokens(g); s.custo += g.custo; s.modelos.add(nomeModelo(D.modelos[g.m])); porSessao.set(g.s, s);
+  }
+  $('sessoes').replaceChildren(tabela([{ nome: 'Sessão', t: 1 }, { nome: 'Projeto' }, { nome: 'Modelo' }, { nome: 'Última atividade' }, { nome: 'Tokens', n: 1 }, { nome: 'Custo equiv.', n: 1 }],
+    [...porSessao].sort((a, b) => D.sessoes[b[0]].fim - D.sessoes[a[0]].fim).slice(0, 15).map(([i, s]) => {
+      const x = D.sessoes[i];
+      return [x.titulo || x.id.slice(0, 8), nomePasta(x.pasta), [...s.modelos].join(', '), quando(x.fim), compacto(s.tokens), dolar(s.custo)];
+    })));
+}
+
+function botoes(id, opcoes, chave) {
+  $(id).replaceChildren(...Object.entries(opcoes).sort(([a], [b]) => (chave === 'periodo' ? (Number(a) || 1e9) - (Number(b) || 1e9) : 0)).map(([v, nome]) =>
+    el('button', { type: 'button', 'aria-pressed': escolha[chave] === v, onclick: (e) => {
+      escolha[chave] = v;
+      for (const b of $(id).children) b.setAttribute('aria-pressed', b === e.currentTarget);
+      desenhar();
+    } }, nome)));
+}
+
+async function carregar() {
+  try {
+    const r = await fetch('/api/dados');
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro);
+    const mudou = !D || JSON.stringify([D.grupos, D.sessoes]) !== JSON.stringify([d.grupos, d.sessoes]);
+    D = d;
+    $('estado').textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-BR')}`;
+    desenharLimites();
+    $('filtros').hidden = $('uso').hidden = !D.grupos.length;
+    if (!D.grupos.length) { $('rodape').textContent = 'Nenhum uso do Claude Code encontrado neste computador.'; return; }
+    if (!mudou) return;
+    const pastas = [...new Set(D.sessoes.map((s) => s.pasta))].sort((a, b) => nomePasta(a).localeCompare(nomePasta(b)));
+    $('projeto').replaceChildren(el('option', { value: '' }, 'Todos os projetos'), ...pastas.map((p) => el('option', { value: p, title: p }, nomePasta(p))));
+    $('projeto').value = escolha.projeto;
+    $('rodape').textContent = `Tokens e custo: somente Claude Code neste computador. Os percentuais de limite valem para a conta inteira. Preços da API de ${D.precosEm.split('-').reverse().join('/')}.` +
+      (D.semPreco.length ? ` Sem preço na tabela, fora do custo: ${D.semPreco.join(', ')}.` : '');
+    desenhar();
+  } catch (e) {
+    $('estado').textContent = `Sem conexão com o painel. Abra-o de novo. (${e.message})`;
+  }
+}
+botoes('periodo', PERIODOS, 'periodo');
+botoes('medida', Object.fromEntries(Object.entries(MEDIDAS).map(([k, m]) => [k, m.nome])), 'medida');
+$('projeto').addEventListener('change', (e) => { escolha.projeto = e.target.value; desenhar(); });
+let espera;
+addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => D?.grupos.length && desenhar(), 150); });
+carregar();
+setInterval(() => { if (!document.hidden) carregar(); }, 15000);
+</script>
+</body>
+</html>

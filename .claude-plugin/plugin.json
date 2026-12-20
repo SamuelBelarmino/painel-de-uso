@@ -1,0 +1,7 @@
+{
+  "name": "painel-de-uso",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Painel local com limites do plano, tokens, custo equivalente e projetos do Claude Code.",
+  "author": { "name": "SamuelBelarmino" }
+}
